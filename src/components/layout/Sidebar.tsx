@@ -77,7 +77,12 @@ export function Sidebar() {
           </button>
         </div>
         {nav}
-        {!sidebarCollapsed && <div className="border-t p-3 text-xs text-muted-foreground">v1.0 · GitHub-backed</div>}
+        {!sidebarCollapsed && (
+          <div className="border-t p-3 text-xs text-muted-foreground">
+            <div>v1.0 · GitHub-backed</div>
+            <div className="mt-0.5">Shresht Broadcasting — Ashish</div>
+          </div>
+        )}
       </aside>
 
       {/* Mobile drawer */}
@@ -92,6 +97,10 @@ export function Sidebar() {
               </button>
             </div>
             {nav}
+            <div className="border-t p-3 text-xs text-muted-foreground">
+              <div>v1.0 · GitHub-backed</div>
+              <div className="mt-0.5">Shresht Broadcasting — Ashish</div>
+            </div>
           </aside>
         </div>
       )}

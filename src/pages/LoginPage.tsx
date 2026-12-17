@@ -112,6 +112,7 @@ export function LoginPage() {
           </form>
         </CardContent>
       </Card>
+      <p className="mt-6 text-center text-xs text-muted-foreground">Shresht Broadcasting — Ashish</p>
     </div>
   );
 }
