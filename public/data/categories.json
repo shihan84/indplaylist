@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "categories": [
+    { "id": "cat-general", "name": "General", "slug": "general", "sortOrder": 0, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-news", "name": "News", "slug": "news", "sortOrder": 1, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-entertainment", "name": "Entertainment", "slug": "entertainment", "sortOrder": 2, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-movies", "name": "Movies", "slug": "movies", "sortOrder": 3, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-sports", "name": "Sports", "slug": "sports", "sortOrder": 4, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-music", "name": "Music", "slug": "music", "sortOrder": 5, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-kids", "name": "Kids", "slug": "kids", "sortOrder": 6, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-documentary", "name": "Documentary", "slug": "documentary", "sortOrder": 7, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-devotional", "name": "Devotional", "slug": "devotional", "sortOrder": 8, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-regional", "name": "Regional", "slug": "regional", "sortOrder": 9, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-education", "name": "Education", "slug": "education", "sortOrder": 10, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" },
+    { "id": "cat-lifestyle", "name": "Lifestyle", "slug": "lifestyle", "sortOrder": 11, "enabled": true, "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-01T00:00:00.000Z" }
+  ]
+}

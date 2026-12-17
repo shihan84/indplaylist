@@ -1,0 +1,10 @@
+#EXTM3U x-tvg-url="https://example.com/epg.xml"
+#EXTINF:-1 tvg-id="demo.news" tvg-name="Demo News" tvg-logo="https://shihan84.github.io/indplaylist/logos/demo.webp" group-title="News" tvg-chno="101",Demo News HD
+https://example.com/live/news.m3u8
+#EXTINF:-1 tvg-id="demo.sports",Demo Sports
+https://example.com/live/sports.m3u8
+#EXTVLCOPT:http-referrer=https://evil.example
+#KODIPROP:inputstream.adaptive.license_key=secret
+#EXTINF:-1 group-title="Movies",Demo Movie
+http://example.com/movie.mp4
+#EXTINF:-1,No URL Entry
