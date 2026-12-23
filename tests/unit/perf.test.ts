@@ -8,7 +8,7 @@ const N = 5000;
 
 const settings: Settings = {
   schemaVersion: 1,
-  repository: { owner: "shihan84", repo: "indplaylist", branch: "main", pagesBaseUrl: "https://shihan84.github.io/indplaylist" },
+  repository: { owner: "shihan84", repo: "indplaylist", branch: "main", pagesBaseUrl: "https://shihan84.github.io/indplaylist", publishProxyUrl: "" },
   playlist: { sortBy: "sortOrder", includeChannelNumbers: true, includeTvgId: true, includeLogos: true, epgUrl: "https://example.com/epg.xml", generateCategoryPlaylists: true, generateLanguagePlaylists: true, generateCountryPlaylists: true },
   images: { maxDimension: 512, quality: 0.85, maxUploadBytes: 5242880, defaultFormat: "webp" },
   preferences: { theme: "dark", channelView: "table", pageSize: 50, defaultCountry: "India", defaultLanguage: "Hindi", sessionTimeoutMinutes: 60 },

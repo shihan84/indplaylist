@@ -6,10 +6,13 @@ interface AuthState {
   /** Token lives ONLY in this in-memory store — never persisted. */
   token: string | null;
   user: GitHubUser | null;
+  /** Session-scoped publish passphrase for the proxy endpoint — memory only. */
+  publishKey: string | null;
   readOnly: boolean;
   lastActivity: number;
   sessionTimeoutMinutes: number;
   setSession: (token: string, user: GitHubUser, client: GitHubClient) => void;
+  setPublishKey: (key: string | null) => void;
   setReadOnly: (v: boolean) => void;
   touch: () => void;
   isExpired: () => boolean;
@@ -26,6 +29,7 @@ export const clearClient = () => {
 export const useAuthStore = create<AuthState>((set, get) => ({
   token: null,
   user: null,
+  publishKey: null,
   readOnly: false,
   lastActivity: Date.now(),
   sessionTimeoutMinutes: 60,
@@ -33,6 +37,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     clientRef = client;
     set({ token, user, readOnly: false, lastActivity: Date.now() });
   },
+  setPublishKey: (key) => set({ publishKey: key }),
   setReadOnly: (v) => set({ readOnly: v, lastActivity: Date.now() }),
   touch: () => set({ lastActivity: Date.now() }),
   isExpired: () => {
@@ -42,7 +47,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   logout: () => {
     clientRef = null;
-    set({ token: null, user: null, readOnly: false });
+    set({ token: null, user: null, publishKey: null, readOnly: false });
   },
   setSessionTimeout: (m) => set({ sessionTimeoutMinutes: m }),
 }));

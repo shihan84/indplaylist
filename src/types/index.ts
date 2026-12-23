@@ -70,6 +70,7 @@ export interface Settings {
     repo: string;
     branch: string;
     pagesBaseUrl: string;
+    publishProxyUrl: string;
   };
   playlist: {
     sortBy: "sortOrder" | "name" | "channelNumber" | "category";
@@ -159,6 +160,7 @@ export interface RepoConfig {
   repo: string;
   branch: string;
   pagesBaseUrl: string;
+  publishProxyUrl?: string;
 }
 
 export interface RepoFile {

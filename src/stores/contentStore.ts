@@ -25,7 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
     owner: "shihan84",
     repo: "indplaylist",
     branch: "main",
-    pagesBaseUrl: "https://shihan84.github.io/indplaylist",
+    pagesBaseUrl: "https://shihan84.github.io/indplaylist", publishProxyUrl: "",
   },
   playlist: {
     sortBy: "sortOrder",

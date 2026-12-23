@@ -29,6 +29,13 @@ available at `https://shihan84.github.io/indplaylist/`.
 - `https://shihan84.github.io/indplaylist/playlist.m3u` serves the master playlist.
 - The app's GitHub History page shows the last commit; the Overview shows the last publish time.
 
+## Optional: passphrase publishing (no PAT sign-in)
+
+The `worker/` directory contains a Cloudflare Worker publish proxy. After deploying it
+(see `worker/README.md`), set its URL under **Settings → Repository → Publish proxy
+endpoint** — Save & Publish then works with a shared passphrase from any device,
+no GitHub token needed in the browser.
+
 ## Recovery
 
 - **Deploy workflow red**: read the failed step in Actions. Most common: Pages source not set

@@ -25,9 +25,13 @@ database, no paid service.
 ## Requirements
 
 - Node.js ≥ 18 (developed on v24), npm.
-- For administration from the deployed site: a **fine-grained GitHub personal access token**
+- For administration from the deployed site: either a **fine-grained GitHub personal access token**
   scoped to `shihan84/indplaylist` with **Contents: Read and write** (Metadata is implicit;
-  Actions: Read enables deployment monitoring).
+  Actions: Read enables deployment monitoring), **or** the optional publish proxy:
+  a free Cloudflare Worker that accepts a shared passphrase and commits on your behalf.
+  See [`worker/README.md`](worker/README.md) for the 10-minute setup. When a proxy
+  endpoint is configured (Settings → Repository), Save & Publish works without a
+  GitHub sign-in — the passphrase is kept in memory only and never stored in the repo.
 
 ## Local development
 

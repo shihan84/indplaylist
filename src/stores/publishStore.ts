@@ -11,8 +11,9 @@ import {
   serializePlaylistsFile,
   serializeSettingsFile,
 } from "@/services/storage/dataFiles";
-import { getClient } from "./authStore";
+import { getClient, useAuthStore } from "./authStore";
 import { useContentStore } from "./contentStore";
+import { publishViaProxy, getProxyUrl, rememberProxyUrl } from "@/services/proxyPublish";
 import { nowIso } from "@/utils/date";
 
 export type PublishPhase =
@@ -21,6 +22,7 @@ export type PublishPhase =
   | "checking-remote"
   | "conflict"
   | "confirm"
+  | "proxy-auth"
   | "generating"
   | "uploading"
   | "committing"
@@ -43,6 +45,7 @@ interface PublishState {
 
   startPublish: () => Promise<void>;
   confirmPublish: (overwrite?: boolean) => Promise<void>;
+  confirmProxyPublish: (endpoint: string, passphrase: string) => Promise<void>;
   cancel: () => void;
   checkDeployStatus: () => Promise<void>;
 }
@@ -106,13 +109,19 @@ export const usePublishStore = create<PublishState>((set, get) => ({
 
   startPublish: async () => {
     const client = getClient();
-    if (!client) {
-      set({ phase: "error", error: "Not authenticated" });
-      return;
-    }
     const content = useContentStore.getState();
     if (!content.dirty) {
       set({ phase: "error", error: "No changes to publish" });
+      return;
+    }
+    if (!client) {
+      // No GitHub session — offer the passphrase-protected proxy path when configured.
+      const proxyUrl = getProxyUrl(content.settings.repository.publishProxyUrl);
+      if (proxyUrl) {
+        set({ phase: "proxy-auth", progress: "", error: null, conflict: null });
+        return;
+      }
+      set({ phase: "error", error: "Sign in with a GitHub token to publish." });
       return;
     }
     set({ phase: "checking-remote", progress: "Checking remote repository…", error: null, conflict: null });
@@ -164,6 +173,38 @@ export const usePublishStore = create<PublishState>((set, get) => ({
       const err = e as Error & { kind?: string };
       if (err.kind === "conflict") {
         set({ phase: "error", error: "Remote changed while publishing. Retry to resolve the conflict." });
+      } else {
+        set({ phase: "error", error: err.message });
+      }
+    }
+  },
+
+  confirmProxyPublish: async (endpoint, passphrase) => {
+    const content = useContentStore.getState();
+    if (!content.dirty) {
+      set({ phase: "error", error: "No changes to publish" });
+      return;
+    }
+    try {
+      set({ phase: "generating", progress: "Generating playlists…" });
+      const plan = buildPlan();
+      set({ phase: "uploading", progress: `Publishing ${plan.files.length} files via proxy…` });
+      const result = await publishViaProxy(endpoint, passphrase, plan, content.baseSha);
+
+      useAuthStore.getState().setPublishKey(passphrase);
+      rememberProxyUrl(endpoint);
+      useContentStore.getState().markPublished(result.headSha);
+      useContentStore.setState((s) => ({
+        logos: s.logos
+          .filter((l) => !l.pendingDelete)
+          .map((l) => (l.pendingContentBase64 ? { ...l, pendingContentBase64: undefined } : l)),
+      }));
+
+      set({ phase: "published", progress: "", lastCommitSha: result.commitSha });
+    } catch (e) {
+      const err = e as Error & { status?: number };
+      if (err.status === 401) {
+        set({ phase: "proxy-auth", error: "Invalid publish passphrase.", progress: "" });
       } else {
         set({ phase: "error", error: err.message });
       }

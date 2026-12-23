@@ -1,0 +1,9 @@
+name = "indplaylist-publish"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+REPO_OWNER = "shihan84"
+REPO_NAME = "indplaylist"
+BRANCH = "main"
+ALLOWED_ORIGIN = "https://shihan84.github.io"

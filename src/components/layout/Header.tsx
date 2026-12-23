@@ -5,6 +5,7 @@ import { useUiStore, applyTheme } from "@/stores/uiStore";
 import { useAuthStore } from "@/stores/authStore";
 import { useContentStore } from "@/stores/contentStore";
 import { usePublishStore } from "@/stores/publishStore";
+import { getProxyUrl } from "@/services/proxyPublish";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,7 +32,9 @@ export function Header() {
   const { theme, setTheme, setMobileNavOpen } = useUiStore();
   const { user, readOnly, logout } = useAuthStore();
   const { dirty, channels } = useContentStore();
+  const settingsProxy = useContentStore((s) => s.settings.repository.publishProxyUrl);
   const { phase, startPublish } = usePublishStore();
+  const proxyAvailable = !!getProxyUrl(settingsProxy);
   const location = useLocation();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -84,7 +87,7 @@ export function Header() {
       )}
 
       {!readOnly && (
-        <Button size="sm" onClick={() => startPublish()} disabled={!dirty || publishing || !user} className="gap-1.5" title={user ? "Save & Publish to GitHub" : "Sign in to publish"}>
+        <Button size="sm" onClick={() => startPublish()} disabled={!dirty || publishing || (!user && !proxyAvailable)} className="gap-1.5" title={user ? "Save & Publish to GitHub" : proxyAvailable ? "Publish with passphrase" : "Sign in to publish"}>
           {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CloudUpload className="h-4 w-4" />}
           <span className="hidden sm:inline">{publishing ? "Publishing…" : "Save & Publish"}</span>
         </Button>

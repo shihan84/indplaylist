@@ -7,6 +7,8 @@ export const settingsSchema = z.object({
     repo: z.string().min(1),
     branch: z.string().min(1),
     pagesBaseUrl: z.string().url().or(z.literal("")),
+    /** Optional passphrase-protected publish proxy (Cloudflare Worker) endpoint. */
+    publishProxyUrl: z.string().url().or(z.literal("")).default(""),
   }),
   playlist: z.object({
     sortBy: z.enum(["sortOrder", "name", "channelNumber", "category"]).default("sortOrder"),

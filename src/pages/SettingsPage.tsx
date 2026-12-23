@@ -29,6 +29,7 @@ export function SettingsPage() {
           <div className="space-y-1.5"><Label>Repository</Label><Input value={settings.repository.repo} disabled={dis} onChange={(e) => updateSettings({ repository: { ...settings.repository, repo: e.target.value } })} /></div>
           <div className="space-y-1.5"><Label>Branch</Label><Input value={settings.repository.branch} disabled={dis} onChange={(e) => updateSettings({ repository: { ...settings.repository, branch: e.target.value } })} /></div>
           <div className="space-y-1.5"><Label>Pages base URL</Label><Input value={settings.repository.pagesBaseUrl} disabled={dis} onChange={(e) => updateSettings({ repository: { ...settings.repository, pagesBaseUrl: e.target.value } })} /></div>
+          <div className="space-y-1.5 sm:col-span-2"><Label>Publish proxy endpoint (optional)</Label><Input value={settings.repository.publishProxyUrl} disabled={dis} onChange={(e) => updateSettings({ repository: { ...settings.repository, publishProxyUrl: e.target.value } })} placeholder="https://indplaylist-publish.example.workers.dev" /><p className="text-xs text-muted-foreground">Cloudflare Worker URL for passphrase-based publishing without a GitHub sign-in. Leave empty to require PAT sign-in.</p></div>
         </CardContent>
       </Card>
 

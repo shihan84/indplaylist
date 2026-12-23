@@ -123,6 +123,34 @@ test.describe("authenticated flows (mocked GitHub)", () => {
     expect(draftCh).toContain("Draft Channel");
   });
 
+  test("anonymous publish via passphrase proxy", async ({ page }) => {
+    const workerUrl = "https://indplaylist-publish.test.workers.dev";
+    let seen: { files?: { path: string }[]; key?: string } = {};
+    await page.route(`${workerUrl}/publish`, (route) => {
+      const req = route.request();
+      if (req.method() === "OPTIONS") {
+        return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Publish-Key" } });
+      }
+      const body = req.postDataJSON() as { files: { path: string }[] };
+      seen = { files: body.files, key: req.headers()["x-publish-key"] };
+      return route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ commitSha: "abc123", headSha: "abc123" }) });
+    });
+    // Configure the endpoint as if entered once before (device-local setting).
+    await page.addInitScript((u) => localStorage.setItem("ind-iptv:proxy-url", u), workerUrl);
+    await page.goto("/#/channels/new");
+    await page.getByLabel("Channel name *").fill("Proxy Channel");
+    await page.getByLabel("Stream URL *").fill("https://example.com/proxy/index.m3u8");
+    await page.getByRole("button", { name: "Add channel" }).click();
+    await expect(page.getByText("Proxy Channel").first()).toBeVisible();
+    await page.getByRole("button", { name: /Publish/i }).click();
+    await page.getByLabel("Publish passphrase").fill("shresht-test");
+    await page.getByRole("button", { name: /Publish via passphrase/i }).click();
+    await expect(page.getByText("Published")).toBeVisible({ timeout: 15_000 });
+    expect(seen.key).toBe("shresht-test");
+    expect(seen.files!.some((f) => f.path === "public/data/channels.json")).toBeTruthy();
+    expect(seen.files!.some((f) => f.path === "public/playlist.m3u")).toBeTruthy();
+  });
+
   test("invalid token shows an auth error", async ({ page }) => {
     await page.route("https://api.github.com/user", (route) =>
       route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ message: "Bad credentials" }) }),

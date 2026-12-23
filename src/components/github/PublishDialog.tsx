@@ -1,11 +1,14 @@
-import { useEffect, useRef } from "react";
-import { AlertTriangle, CheckCircle2, CloudUpload, Loader2, XCircle, Rocket } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, CloudUpload, KeyRound, Loader2, XCircle, Rocket } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { usePublishStore } from "@/stores/publishStore";
-import { getClient } from "@/stores/authStore";
+import { getClient, useAuthStore } from "@/stores/authStore";
 import { useContentStore } from "@/stores/contentStore";
+import { getProxyUrl } from "@/services/proxyPublish";
 
 const PHASE_LABEL: Record<string, string> = {
   "checking-remote": "Checking remote repository",
@@ -20,9 +23,20 @@ const PHASE_LABEL: Record<string, string> = {
 const ACTIVE = Object.keys(PHASE_LABEL);
 
 export function PublishDialog() {
-  const { phase, progress, error, conflict, confirmPublish, cancel, checkDeployStatus, deployStatus } = usePublishStore();
+  const { phase, progress, error, conflict, confirmPublish, confirmProxyPublish, cancel, checkDeployStatus, deployStatus } = usePublishStore();
   const dirtySections = useContentStore((s) => s.dirtySections);
+  const settingsProxy = useContentStore((s) => s.settings.repository.publishProxyUrl);
+  const savedKey = useAuthStore((s) => s.publishKey);
+  const [endpoint, setEndpoint] = useState(() => getProxyUrl());
+  const [key, setKey] = useState(savedKey ?? "");
   const pollRef = useRef<ReturnType<typeof setInterval>>();
+
+  useEffect(() => {
+    if (phase === "proxy-auth") {
+      setEndpoint((e) => e || getProxyUrl(settingsProxy));
+      setKey((k) => k || savedKey || "");
+    }
+  }, [phase, settingsProxy, savedKey]);
 
   const open = phase !== "idle";
 
@@ -46,6 +60,24 @@ export function PublishDialog() {
             <p className="text-sm text-muted-foreground">Publish these draft sections as one atomic commit to GitHub:</p>
             <div className="flex flex-wrap gap-1.5">{[...dirtySections].map((s) => <Badge key={s} variant="secondary">{s}</Badge>)}</div>
             <p className="text-xs text-muted-foreground">Data files, all generated playlists and staged logos are committed together. Nothing is force-pushed.</p>
+          </div>
+        )}
+
+        {phase === "proxy-auth" && (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Publish without a GitHub sign-in using the shared publish passphrase.
+            </p>
+            <div className="space-y-1.5">
+              <Label htmlFor="proxy-url">Publish endpoint</Label>
+              <Input id="proxy-url" value={endpoint} onChange={(e) => setEndpoint(e.target.value)} placeholder="https://indplaylist-publish.example.workers.dev" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="publish-key">Publish passphrase</Label>
+              <Input id="publish-key" type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Enter passphrase" autoComplete="off" />
+            </div>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <p className="text-xs text-muted-foreground">The passphrase is kept in memory only for this session. The endpoint URL is saved on this device for convenience.</p>
           </div>
         )}
 
@@ -94,6 +126,14 @@ export function PublishDialog() {
         )}
 
         <div className="flex justify-end gap-2">
+          {phase === "proxy-auth" && (
+            <>
+              <Button variant="outline" onClick={cancel}>Cancel</Button>
+              <Button disabled={!endpoint.trim() || !key.trim()} onClick={() => void confirmProxyPublish(endpoint.trim(), key.trim())}>
+                <KeyRound className="h-4 w-4" />Publish via passphrase
+              </Button>
+            </>
+          )}
           {phase === "confirm" && (
             <>
               <Button variant="outline" onClick={cancel}>Cancel</Button>
