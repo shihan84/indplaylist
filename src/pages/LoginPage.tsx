@@ -9,6 +9,7 @@ import { validateToken } from "@/services/github/auth";
 import { GitHubApiError } from "@/services/github/errors";
 import { useAuthStore } from "@/stores/authStore";
 import { useContentStore } from "@/stores/contentStore";
+import { loadDraft } from "@/services/storage/drafts";
 import { toast } from "@/stores/toastStore";
 
 export function LoginPage() {
@@ -39,7 +40,13 @@ export function LoginPage() {
         return;
       }
       setSession(token, result.user, result.client);
+      const pendingDraft = loadDraft();
       await loadFromGitHub(result.client);
+      const freshSha = useContentStore.getState().baseSha;
+      if (pendingDraft && useContentStore.getState().restoreDraftIfAny()) {
+        useContentStore.setState({ baseSha: freshSha });
+        toast.info("Unsaved draft restored", "Your local changes were kept. Review them, then Save & Publish.");
+      }
       toast.success(`Signed in as ${result.user.login}`);
       navigate("/");
     } catch (err) {
@@ -103,7 +110,7 @@ export function LoginPage() {
               onClick={async () => {
                 setReadOnly(true);
                 const s = useContentStore.getState();
-                if (s.source !== "github") await s.loadLocal();
+                if (s.source !== "github" && !s.restoreDraftIfAny()) await s.loadLocal();
                 navigate("/");
               }}
             >

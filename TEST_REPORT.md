@@ -12,7 +12,7 @@ Date: 2026-12-17. All results measured, not estimated.
 | Data validation | `npm run validate:data` | PASS (5/5 files) |
 | Unit + integration | `npm run test` | **55/55 PASS** (6 files) |
 | Production build | `npm run build` | PASS — dist/ produced |
-| E2E (Playwright) | `npm run test:e2e` | **37 passed, 3 skipped, 0 failed** |
+| E2E (Playwright) | `npm run test:e2e` | **42 passed, 3 skipped, 0 failed** |
 
 ### Unit/integration breakdown
 - `schemas.test.ts` — 8 tests (channel/category/file schemas, migrations, backup envelope)
@@ -23,7 +23,7 @@ Date: 2026-12-17. All results measured, not estimated.
 - `github.test.ts` — 8 tests (mocked fetch: head sha, file reads, error normalization,
   atomic publish call sequence, managed-path guard, conflict detection)
 
-### E2E breakdown (Playwright, 5 viewports × 8 specs)
+### E2E breakdown (Playwright, 5 viewports × 9 specs)
 - 1440×900 desktop, 1280×800 laptop, 768×1024 tablet, 390×844 mobile, 360×800 Android
 - Specs: dashboard shell, login form, read-only browse, channels page, categories page,
   mobile nav drawer (skipped on non-mobile by design), mocked sign-in + add-channel flow,

@@ -98,6 +98,31 @@ test.describe("authenticated flows (mocked GitHub)", () => {
     await expect(page.getByRole("button", { name: /Save & Publish/i })).toBeEnabled();
   });
 
+  test("unsaved draft channels survive sign-in", async ({ page }) => {
+    // Anonymous add → local draft only
+    await page.goto("/#/channels/new");
+    await page.getByLabel("Channel name *").fill("Draft Channel");
+    await page.getByLabel("Stream URL *").fill("https://example.com/draft/index.m3u8");
+    await page.getByRole("button", { name: "Add channel" }).click();
+    await expect(page.getByText("Draft Channel").first()).toBeVisible();
+    // Reload → draft restored from localStorage
+    await page.goto("/#/channels");
+    await expect(page.getByText("Draft Channel").first()).toBeVisible();
+    // Sign in must NOT silently discard the draft
+    await mockGitHub(page);
+    await page.goto("/#/login");
+    await page.getByLabel("GitHub personal access token").fill("github_pat_mock");
+    await page.getByRole("button", { name: /Validate & sign in/i }).click();
+    await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible({ timeout: 15_000 });
+    await page.goto("/#/channels");
+    await expect(page.getByText("Draft Channel").first()).toBeVisible();
+    const draftCh = await page.evaluate(() => {
+      const raw = localStorage.getItem("ind-iptv:draft:v1");
+      return raw ? (JSON.parse(raw) as { channels: { name: string }[] }).channels.map((c) => c.name) : [];
+    });
+    expect(draftCh).toContain("Draft Channel");
+  });
+
   test("invalid token shows an auth error", async ({ page }) => {
     await page.route("https://api.github.com/user", (route) =>
       route.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ message: "Bad credentials" }) }),
